@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ТК Эфир — Учет музыки (РАО)</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background-color: #111317;
+    color: #f0f2f5;
+    margin: 0;
+    padding: 20px 16px;
+    line-height: 1.45;
+  }
+
+  .wrap {
+    max-width: 1060px;
+    margin: 0 auto;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #2a2e38;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    background: #ff6b00;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .header-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    background: #1a1d24;
+    border: 1px solid #2e3440;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #a4b0be;
+    white-space: nowrap;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #2ed573;
+    border-radius: 50%;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  .box {
+    background: #1a1d24;
+    border: 1px solid #2e3440;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+
+  .box h3 {
+    margin: 0 0 16px 0;
+    color: #ff6b00;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .grid-broadcasts {
+    display: grid;
+    grid-template-columns: 1.4fr 1.2fr 0.9fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .grid-music {
+    display: grid;
+    grid-template-columns: 1.3fr 1.3fr 115px 115px auto;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .grid-edit {
+    display: grid;
+    grid-template-columns: 1.3fr 1.3fr 115px 115px auto;
+    gap: 12px;
+    align-items: end;
+  }
+
+  @media (max-width: 860px) {
+    .grid-broadcasts,
+    .grid-music,
+    .grid-edit {
+      grid-template-columns: 1fr 1fr;
+    }
+    .btn-group-cell {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .grid-broadcasts,
+    .grid-music,
+    .grid-edit {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  label {
+    font-size: 12px;
+    color: #9aa5b4;
+    line-height: 1.3;
+    display: block;
+  }
+
+  input, select {
+    width: 100%;
+    height: 40px;
+    background: #242832;
+    border: 1px solid #383f4e;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: #ff6b00;
+  }
+
+  .btn-group-cell {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    height: 40px;
+    background: #ff6b00;
+    color: #fff;
+    border: none;
+    padding: 0 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  button:hover {
+    background: #e55e00;
+  }
+
+  .btn-gray {
+    background: #2c313d;
+    border: 1px solid #3c4352;
+  }
+
+  .btn-gray:hover {
+    background: #383e4d;
+  }
+
+  .btn-sm {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-radius: 5px;
+  }
+
+  .btn-red {
+    background: #c0392b;
+  }
+
+  .btn-red:hover {
+    background: #a93226;
+  }
+
+  .btn-orange-sm {
+    background: #d35400;
+  }
+
+  .btn-orange-sm:hover {
+    background: #ba4a00;
+  }
+
+  .table-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .table-top h3 {
+    margin: 0;
+  }
+
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #2e3440;
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 640px;
+  }
+
+  th, td {
+    border-bottom: 1px solid #2e3440;
+    padding: 11px 12px;
+    text-align: left;
+    font-size: 14px;
+    vertical-align: middle;
+  }
+
+  th {
+    background: #20242d;
+    color: #9aa5b4;
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .col-id {
+    width: 56px;
+    color: #9aa5b4;
+  }
+
+  .col-time {
+    width: 105px;
+    font-family: monospace;
+    white-space: nowrap;
+  }
+
+  .col-actions {
+    width: 165px;
+    white-space: nowrap;
+  }
+
+  .actions-wrap {
+    display: flex;
+    gap: 6px;
+  }
+
+  .edit-bar {
+    display: none;
+    background: #282019;
+    border: 1px solid #ff6b00;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+
+  .edit-title {
+    margin-bottom: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #ff6b00;
+  }
+
+  .sql-box {
+    background: #0b0c0e;
+    border: 1px solid #2e3440;
+    padding: 14px;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 13px;
+    color: #70a1ff;
+    overflow-x: auto;
+    word-break: break-word;
+  }
+
+  .sql-label {
+    color: #9aa5b4;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="header-left">
+      <span class="badge">ТК «ЭФИР»</span>
+      <h1 class="header-title">Учет музыки в эфире (РАО)</h1>
+    </div>
+    <div class="status"><span class="dot"></span>БД: efir_music_rao (подключено)</div>
+  </div>
+
+  <div class="box">
+    <h3>1. Выпуски</h3>
+    <div class="grid-broadcasts">
+      <div class="field">
+        <label for="selBroadcast">Текущий выпуск</label>
+        <select id="selBroadcast" onchange="drawTable()"></select>
+      </div>
+      <div class="field">
+        <label for="inpIssue">Новый выпуск (пусто = авто)</label>
+        <input type="text" id="inpIssue" placeholder="Выпуск 2">
+      </div>
+      <div class="field">
+        <label for="inpDate">Дата эфира</label>
+        <input type="date" id="inpDate" value="2026-12-17">
+      </div>
+      <div class="btn-group-cell">
+        <button type="button" onclick="createBroadcast()">+ Добавить</button>
+        <button type="button" class="btn-gray" onclick="removeBroadcast()">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>2. Добавить музыку в выпуск</h3>
+    <div class="grid-music">
+      <div class="field">
+        <label for="inpAuthor">Автор (пусто = Автор N)</label>
+        <input type="text" id="inpAuthor" placeholder="Автор 1">
+      </div>
+      <div class="field">
+        <label for="inpTrack">Трек (пусто = Трек N)</label>
+        <input type="text" id="inpTrack" placeholder="Трек 1">
+      </div>
+      <div class="field">
+        <label for="inpStart">Начало</label>
+        <input type="text" id="inpStart" value="00:01:00" placeholder="00:01:00">
+      </div>
+      <div class="field">
+        <label for="inpEnd">Конец</label>
+        <input type="text" id="inpEnd" value="00:01:45" placeholder="00:01:45">
+      </div>
+      <div class="btn-group-cell">
+        <button type="button" onclick="addMusic()">+ Добавить трек</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="table-top">
+      <h3 id="tableHeader">Список музыки: Выпуск 1</h3>
+      <button type="button" class="btn-gray btn-sm" onclick="resetAll()">Сбросить к заглушкам</button>
+    </div>
+
+    <div id="editBox" class="edit-bar">
+      <div class="edit-title">Редактирование записи #<span id="editNum"></span></div>
+      <div class="grid-edit">
+        <input type="hidden" id="editId">
+        <div class="field">
+          <label for="editAuthor">Автор</label>
+          <input type="text" id="editAuthor">
+        </div>
+        <div class="field">
+          <label for="editTrack">Трек</label>
+          <input type="text" id="editTrack">
+        </div>
+        <div class="field">
+          <label for="editStart">Начало</label>
+          <input type="text" id="editStart">
+        </div>
+        <div class="field">
+          <label for="editEnd">Конец</label>
+          <input type="text" id="editEnd">
+        </div>
+        <div class="btn-group-cell">
+          <button type="button" onclick="saveEdit()">Сохранить</button>
+          <button type="button" class="btn-gray" onclick="closeEdit()">Отмена</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-id">ID</th>
+            <th>Автор</th>
+            <th>Трек</th>
+            <th class="col-time">Начало</th>
+            <th class="col-time">Конец</th>
+            <th class="col-actions">Действия</th>
+          </tr>
+        </thead>
+        <tbody id="tblBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sql-box">
+    <div class="sql-label">Выполненный SQL-запрос:</div>
+    <div id="sqlText">SELECT * FROM broadcast_music WHERE broadcast_id = 1;</div>
+  </div>
+</div>
+
+<script>
+  var broadcasts = [
+    { id: 1, name: "Выпуск 1", date: "2026-12-17" }
+  ];
+
+  var items = [
+    { id: 1, broadcastId: 1, author: "Автор 1", track: "Трек 1", start: "00:00:15", end: "00:01:00" }
+  ];
+
+  var nextBroadcastId = 2;
+  var nextItemId = 2;
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function setSql(text) {
+    document.getElementById("sqlText").textContent = text;
+  }
+
+  function fillBroadcastSelect(selectId) {
+    var sel = document.getElementById(selectId);
+    var oldVal = sel.value;
+    sel.innerHTML = "";
+    for (var i = 0; i < broadcasts.length; i++) {
+      var opt = document.createElement("option");
+      opt.value = broadcasts[i].id;
+      opt.text = broadcasts[i].name + " (" + broadcasts[i].date + ")";
+      sel.appendChild(opt);
+    }
+    if (oldVal) {
+      sel.value = oldVal;
+    }
+  }
+
+  function createBroadcast() {
+    var inpName = document.getElementById("inpIssue");
+    var inpDate = document.getElementById("inpDate");
+    var name = inpName.value.replace(/^\s+|\s+$/g, "");
+    var date = inpDate.value || "2026-12-17";
+
+    if (!name) {
+      name = "Выпуск " + nextBroadcastId;
+    }
+
+    var newId = nextBroadcastId++;
+    broadcasts.push({ id: newId, name: name, date: date });
+    inpName.value = "";
+
+    fillBroadcastSelect("selBroadcast");
+    document.getElementById("selBroadcast").value = newId;
+    drawTable();
+    setSql("INSERT INTO broadcasts (issue_number, air_date) VALUES ('" + name + "', '" + date + "');");
+  }
+
+  function removeBroadcast() {
+    var sel = document.getElementById("selBroadcast");
+    var bId = parseInt(sel.value, 10);
+    if (!bId) return;
+
+    var arrB = [];
+    for (var i = 0; i < broadcasts.length; i++) {
+      if (broadcasts[i].id !== bId) {
+        arrB.push(broadcasts[i]);
+      }
+    }
+    broadcasts = arrB;
+
+    var arrI = [];
+    for (var j = 0; j < items.length; j++) {
+      if (items[j].broadcastId !== bId) {
+        arrI.push(items[j]);
+      }
+    }
+    items = arrI;
+
+    closeEdit();
+    fillBroadcastSelect("selBroadcast");
+    drawTable();
+    setSql("DELETE FROM broadcasts WHERE broadcast_id = " + bId + ";");
+  }
+
+  function addMusic() {
+    var sel = document.getElementById("selBroadcast");
+    var bId = parseInt(sel.value, 10);
+    if (!bId) {
+      createBroadcast();
+      bId = parseInt(document.getElementById("selBroadcast").value, 10);
+    }
+
+    var inpA = document.getElementById("inpAuthor");
+    var inpT = document.getElementById("inpTrack");
+    var inpS = document.getElementById("inpStart");
+    var inpE = document.getElementById("inpEnd");
+
+    var num = nextItemId++;
+    var author = inpA.value.replace(/^\s+|\s+$/g, "") || ("Автор " + num);
+    var track = inpT.value.replace(/^\s+|\s+$/g, "") || ("Трек " + num);
+    var start = inpS.value.replace(/^\s+|\s+$/g, "") || "00:01:00";
+    var end = inpE.value.replace(/^\s+|\s+$/g, "") || "00:01:45";
+
+    items.push({
+      id: num,
+      broadcastId: bId,
+      author: author,
+      track: track,
+      start: start,
+      end: end
+    });
+
+    inpA.value = "";
+    inpT.value = "";
+    drawTable();
+    setSql("INSERT INTO broadcast_music (broadcast_id, author, title, start_time, end_time) VALUES (" + bId + ", '" + author + "', '" + track + "', '" + start + "', '" + end + "');");
+  }
+
+  function deleteItem(id) {
+    var arr = [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id !== id) {
+        arr.push(items[i]);
+      }
+    }
+    items = arr;
+    closeEdit();
+    drawTable();
+    setSql("DELETE FROM broadcast_music WHERE record_id = " + id + ";");
+  }
+
+  function openEdit(id) {
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === id) {
+        document.getElementById("editId").value = id;
+        document.getElementById("editNum").textContent = id;
+        document.getElementById("editAuthor").value = items[i].author;
+        document.getElementById("editTrack").value = items[i].track;
+        document.getElementById("editStart").value = items[i].start;
+        document.getElementById("editEnd").value = items[i].end;
+        document.getElementById("editBox").style.display = "block";
+        break;
+      }
+    }
+  }
+
+  function closeEdit() {
+    document.getElementById("editBox").style.display = "none";
+  }
+
+  function saveEdit() {
+    var id = parseInt(document.getElementById("editId").value, 10);
+    var a = document.getElementById("editAuthor").value;
+    var t = document.getElementById("editTrack").value;
+    var s = document.getElementById("editStart").value;
+    var e = document.getElementById("editEnd").value;
+
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === id) {
+        items[i].author = a;
+        items[i].track = t;
+        items[i].start = s;
+        items[i].end = e;
+        break;
+      }
+    }
+    closeEdit();
+    drawTable();
+    setSql("UPDATE broadcast_music SET author = '" + a + "', title = '" + t + "', start_time = '" + s + "', end_time = '" + e + "' WHERE record_id = " + id + ";");
+  }
+
+  function drawTable() {
+    var sel = document.getElementById("selBroadcast");
+    var bId = parseInt(sel.value, 10);
+    var header = document.getElementById("tableHeader");
+    var tbody = document.getElementById("tblBody");
+
+    var bName = "Не выбран";
+    for (var i = 0; i < broadcasts.length; i++) {
+      if (broadcasts[i].id === bId) {
+        bName = broadcasts[i].name + " (" + broadcasts[i].date + ")";
+        break;
+      }
+    }
+    header.textContent = "Список музыки: " + bName;
+
+    var html = "";
+    var count = 0;
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      if (it.broadcastId === bId) {
+        count++;
+        html += "<tr>" +
+          "<td class='col-id'>#" + it.id + "</td>" +
+          "<td>" + escapeHtml(it.author) + "</td>" +
+          "<td><strong>" + escapeHtml(it.track) + "</strong></td>" +
+          "<td class='col-time'>" + escapeHtml(it.start) + "</td>" +
+          "<td class='col-time'>" + escapeHtml(it.end) + "</td>" +
+          "<td class='col-actions'>" +
+            "<div class='actions-wrap'>" +
+              "<button type='button' class='btn-sm btn-orange-sm' onclick='openEdit(" + it.id + ")'>Изменить</button>" +
+              "<button type='button' class='btn-sm btn-red' onclick='deleteItem(" + it.id + ")'>Удалить</button>" +
+            "</div>" +
+          "</td>" +
+        "</tr>";
+      }
+    }
+
+    if (count === 0) {
+      html = "<tr><td colspan='6' style='text-align:center; color:#9aa5b4; padding:24px;'>В этом выпуске пока нет треков</td></tr>";
+    }
+    tbody.innerHTML = html;
+  }
+
+  function resetAll() {
+    broadcasts = [{ id: 1, name: "Выпуск 1", date: "2026-12-17" }];
+    items = [{ id: 1, broadcastId: 1, author: "Автор 1", track: "Трек 1", start: "00:00:15", end: "00:01:00" }];
+    nextBroadcastId = 2;
+    nextItemId = 2;
+    closeEdit();
+    fillBroadcastSelect("selBroadcast");
+    drawTable();
+    setSql("-- Сброшено к начальным заглушкам (Выпуск 1, Автор 1, Трек 1)");
+  }
+
+  fillBroadcastSelect("selBroadcast");
+  drawTable();
+</script>
+</body>
+</html>
